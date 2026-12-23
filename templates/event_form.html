@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-page">
+  <a class="back-link" href="{{ url_for('event_detail', event_id=event_id) if event_id else url_for('dashboard') }}">← Volver</a>
+  <section class="page-heading">
+    <p class="eyebrow">Detalles del evento</p>
+    <h1>{{ page_title }}</h1>
+    <p class="intro">Completa lo esencial; luego puedes compartir el enlace.</p>
+  </section>
+  <form method="post" class="panel form-panel">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label class="span-two">Nombre de la fiesta
+        <input name="name" required maxlength="120" value="{{ values.name }}">
+      </label>
+      <label>Tipo de celebración
+        <select name="event_type" required>
+          {% for key, label in event_types.items() %}
+            <option value="{{ key }}" {% if values.event_type == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Confirmaciones
+        <select name="rsvp_mode" required>
+          <option value="privado" {% if values.rsvp_mode == "privado" %}selected{% endif %}>Enlaces privados por invitado</option>
+          <option value="publico" {% if values.rsvp_mode == "publico" %}selected{% endif %}>Enlace público compartido</option>
+        </select>
+      </label>
+      <label>Fecha
+        <input name="event_date" maxlength="40" placeholder="Ej. sábado 12 de junio" value="{{ values.event_date }}">
+      </label>
+      <label>Hora
+        <input name="event_time" maxlength="40" placeholder="Ej. 4:00 p. m." value="{{ values.event_time }}">
+      </label>
+      <label>Lugar
+        <input name="venue" maxlength="160" placeholder="Nombre del lugar" value="{{ values.venue }}">
+      </label>
+      <label>Dirección
+        <input name="address" maxlength="240" placeholder="Dirección para tus invitados" value="{{ values.address }}">
+      </label>
+      <label class="span-two">Mensaje para tus invitados
+        <textarea name="message" rows="3" maxlength="1000" placeholder="¡Nos encantará celebrar contigo!">{{ values.message }}</textarea>
+      </label>
+    </div>
+    <div class="customize-section">
+      <div>
+        <p class="eyebrow">Personaliza la invitación</p>
+        <h2>Elige tu estilo</h2>
+      </div>
+      <div class="choice-grid palette-grid">
+        {% for key, palette in palettes.items() %}
+          <label class="choice-card palette-choice">
+            <input type="radio" name="palette" value="{{ key }}" {% if values.palette == key %}checked{% endif %} required>
+            <span class="palette-swatch" style="--swatch-bg: {{ palette.background }}; --swatch-paper: {{ palette.paper }}; --swatch-accent: {{ palette.accent }}; --swatch-line: {{ palette.line }}"></span>
+            <span>{{ palette.label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <div class="choice-grid decoration-grid">
+        {% for key, decoration in decorations.items() %}
+          <label class="choice-card decoration-choice">
+            <input type="radio" name="decoration" value="{{ key }}" {% if values.decoration == key %}checked{% endif %} required>
+            <span class="decoration-preview decoration-{{ key }}"></span>
+            <span>{{ decoration.label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="button button-quiet" href="{{ url_for('event_detail', event_id=event_id) if event_id else url_for('dashboard') }}">Cancelar</a>
+      <button class="button button-primary" type="submit">Guardar fiesta</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

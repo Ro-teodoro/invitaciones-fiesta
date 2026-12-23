@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5f5">
+  <title>{{ page_title }} · Invitaciones Fiesta</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('dashboard') if g.user else url_for('login') }}">
+      <span class="brand-mark" aria-hidden="true">✳</span> Invitaciones Fiesta
+    </a>
+    {% if g.user %}
+      <nav class="top-nav" aria-label="Navegación principal">
+        <a href="{{ url_for('dashboard') }}">Mis fiestas</a>
+        <span class="nav-user">{{ g.user.name }}</span>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link-button" type="submit">Salir</button>
+        </form>
+      </nav>
+    {% endif %}
+  </header>
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <p class="flash flash-{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">Hecho para celebrar en compañía.</footer>
+</body>
+</html>

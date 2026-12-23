@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy">
+    <p class="eyebrow">Tu espacio para celebrar</p>
+    <h1>Cada fiesta tiene su propia historia.</h1>
+    <p>Administra eventos distintos con sus invitados, confirmaciones y estilos, desde una sola cuenta.</p>
+    <div class="mini-garland" aria-hidden="true">✿　✦　❀　✧　✿</div>
+  </div>
+  <div class="panel auth-panel">
+    <h2>Crear cuenta</h2>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Tu nombre
+        <input type="text" name="name" autocomplete="name" required maxlength="100" value="{{ request.form.get('name', '') }}">
+      </label>
+      <label>Correo electrónico
+        <input type="email" name="email" autocomplete="email" required maxlength="254" value="{{ request.form.get('email', '') }}">
+      </label>
+      <label>Contraseña <span class="hint">(mínimo 12 caracteres)</span>
+        <input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="256">
+      </label>
+      <button class="button button-primary button-wide" type="submit">Crear mi cuenta</button>
+    </form>
+    <p class="auth-switch">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Iniciar sesión</a></p>
+  </div>
+</section>
+{% endblock %}

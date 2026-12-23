@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading heading-row">
+  <div>
+    <p class="eyebrow">Tu espacio de celebración</p>
+    <h1>Mis fiestas</h1>
+    <p class="intro">Organiza cada ocasión desde su propio espacio.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('new_event') }}">＋ Nueva fiesta</a>
+</section>
+
+{% if events %}
+  <section class="event-grid" aria-label="Tus fiestas">
+    {% for event in events %}
+      {% set theme = palettes[event.palette] %}
+      <article class="event-card" style="--card-accent: {{ theme.accent }}; --card-tint: {{ theme.background }}; --card-line: {{ theme.line }}">
+        <a class="event-card-link" href="{{ url_for('event_detail', event_id=event.id) }}">
+          <div class="event-card-top">
+            <span class="event-type">{{ event_types[event.event_type] }}</span>
+            <span class="event-dot" aria-hidden="true">✦</span>
+          </div>
+          <h2>{{ event.name }}</h2>
+          <p class="event-date">{{ event.event_date or "Fecha por definir" }}{% if event.event_time %} · {{ event.event_time }}{% endif %}</p>
+          <p class="event-venue">{{ event.venue or "Lugar por definir" }}</p>
+          <div class="event-card-footer">
+            <span>{{ event.guest_count }} {{ "invitados" if event.rsvp_mode == "privado" else "respuestas" }}</span>
+            <span>{{ event.confirmed_count }} asistentes</span>
+          </div>
+        </a>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <section class="empty-state panel">
+    <span class="empty-icon" aria-hidden="true">✿</span>
+    <h2>Tu primera fiesta empieza aquí</h2>
+    <p>Agrega los datos del evento, escoge una paleta y comparte la invitación.</p>
+    <a class="button button-primary" href="{{ url_for('new_event') }}">Crear una fiesta</a>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="{{ theme.background }}">
+  <title>{{ event.name }} · Invitación</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="invitation-page palette-{{ event.palette }} decoration-{{ event.decoration }}" style="--page-bg: {{ theme.background }}; --paper: {{ theme.paper }}; --ink: {{ theme.ink }}; --muted: {{ theme.muted }}; --accent: {{ theme.accent }}; --accent-dark: {{ theme.accent_dark }}; --line: {{ theme.line }}; --decor-image: url('{{ url_for('static', filename='decorations/' + decoration.asset) }}')">
+  <main class="invitation-wrap">
+    <article class="invitation-card">
+      <div class="invitation-art" aria-hidden="true"></div>
+      <p class="invite-kicker">{{ event_types[event.event_type] }}</p>
+      <h1>{{ event.name }}</h1>
+      <div class="invite-rule"><span>✦</span></div>
+      {% if event.event_date or event.event_time %}
+        <p class="invite-date">{{ event.event_date }}{% if event.event_date and event.event_time %}<span> · </span>{% endif %}{{ event.event_time }}</p>
+      {% endif %}
+      {% if event.venue %}<h2 class="invite-venue">{{ event.venue }}</h2>{% endif %}
+      {% if event.address %}<p class="invite-address">{{ event.address }}</p>{% endif %}
+      {% if event.message %}<p class="invite-message">{{ event.message }}</p>{% endif %}
+      <p class="invite-host">Con cariño, te esperamos.</p>
+
+      {% if guest %}
+        <section class="rsvp-box">
+          <p class="eyebrow">{{ "Hola, " + guest.name if guest.name else "Tu respuesta" }}</p>
+          {% if guest.attending == "si" %}
+            <p class="response-summary">Confirmaste {{ guest.confirmed_guests }} {{ "persona" if guest.confirmed_guests == 1 else "personas" }}.</p>
+          {% elif guest.attending == "no" %}
+            <p class="response-summary">Registramos que no podrás acompañarnos.</p>
+          {% else %}
+            <p class="response-summary">Aún no has respondido a esta invitación.</p>
+          {% endif %}
+          <form method="post" class="form-stack rsvp-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>¿Podrás acompañarnos?
+              <select name="attending" required>
+                <option value="">Elige una respuesta</option>
+                <option value="si" {% if guest.attending == "si" %}selected{% endif %}>Sí, ahí estaré</option>
+                <option value="no" {% if guest.attending == "no" %}selected{% endif %}>No podré asistir</option>
+              </select>
+            </label>
+            <label>Personas que asistirán
+              <input type="number" name="confirmed_guests" min="0" max="{{ guest.max_guests if event.rsvp_mode == 'privado' else 50 }}" value="{{ guest.confirmed_guests if guest.attending == 'si' else (1 if event.rsvp_mode == 'publico' else 0) }}">
+              {% if event.rsvp_mode == "privado" %}<span class="hint">Lugares asignados: {{ guest.max_guests }}</span>{% endif %}
+            </label>
+            <label>Mensaje <span class="hint">(opcional)</span>
+              <textarea name="message" rows="2" maxlength="500">{{ guest.response_message }}</textarea>
+            </label>
+            <button class="button button-primary button-wide" type="submit">Guardar respuesta</button>
+          </form>
+        </section>
+      {% elif public_form %}
+        <section class="rsvp-box">
+          <p class="eyebrow">Confirma tu asistencia</p>
+          <form method="post" class="form-stack rsvp-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Nombre o familia<input name="name" required maxlength="120" value="{{ request.form.get('name', '') }}"></label>
+            <label>Contacto <span class="hint">(opcional)</span><input name="contact" maxlength="180" value="{{ request.form.get('contact', '') }}"></label>
+            <label>¿Podrás acompañarnos?
+              <select name="attending" required>
+                <option value="">Elige una respuesta</option>
+                <option value="si" {% if request.form.get('attending') == 'si' %}selected{% endif %}>Sí, ahí estaré</option>
+                <option value="no" {% if request.form.get('attending') == 'no' %}selected{% endif %}>No podré asistir</option>
+              </select>
+            </label>
+            <label>Personas que asistirán<input type="number" name="confirmed_guests" min="0" max="50" value="{{ request.form.get('confirmed_guests', '1') }}"></label>
+            <label>Mensaje <span class="hint">(opcional)</span><textarea name="message" rows="2" maxlength="500">{{ request.form.get('message', '') }}</textarea></label>
+            <button class="button button-primary button-wide" type="submit">Enviar confirmación</button>
+          </form>
+        </section>
+      {% elif event.rsvp_mode == "privado" and not preview %}
+        <p class="private-note">Esta invitación usa enlaces personales. Pide a quien te invitó que te comparta el tuyo para confirmar.</p>
+      {% endif %}
+    </article>
+    <p class="invite-footnote">Una invitación hecha con cariño</p>
+  </main>
+</body>
+</html>

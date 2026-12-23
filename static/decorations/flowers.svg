@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 170" fill="none">
+  <path d="M0 144c62-39 99-29 142 6 46-78 93-83 139-22 46-54 91-50 132-6 39-41 74-46 107-20" stroke="#88a58a" stroke-width="3" opacity=".8"/>
+  <g fill="#e6a4b2" stroke="#fffdfb" stroke-width="3">
+    <circle cx="142" cy="128" r="13"/><circle cx="130" cy="115" r="11"/><circle cx="154" cy="115" r="11"/><circle cx="142" cy="103" r="11"/>
+    <circle cx="281" cy="128" r="13"/><circle cx="269" cy="115" r="11"/><circle cx="293" cy="115" r="11"/><circle cx="281" cy="103" r="11"/>
+    <circle cx="413" cy="122" r="13"/><circle cx="401" cy="109" r="11"/><circle cx="425" cy="109" r="11"/><circle cx="413" cy="97" r="11"/>
+  </g>
+  <g fill="#d3ad61"><circle cx="142" cy="116" r="5"/><circle cx="281" cy="116" r="5"/><circle cx="413" cy="110" r="5"/></g>
+  <g fill="#91aa86"><path d="M93 131c-18-22-37-22-49-12 16 17 31 22 49 12Zm83 17c17-24 35-28 50-19-14 19-28 26-50 19Zm53-15c-13-24-11-40 3-49 10 19 11 34-3 49Zm113 16c15-24 33-29 48-21-13 20-27 28-48 21Zm-8-30c-9-24-4-40 10-47 7 20 5 35-10 47Zm131 27c16-22 34-25 48-16-14 18-28 24-48 16Z"/></g>
+</svg>

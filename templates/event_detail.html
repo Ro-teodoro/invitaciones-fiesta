@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← Mis fiestas</a>
+<section class="event-detail-heading">
+  <div>
+    <p class="eyebrow">{{ event_types[event.event_type] }} · {{ "Enlace público" if event.rsvp_mode == "publico" else "Enlaces privados" }}</p>
+    <h1>{{ event.name }}</h1>
+    <p class="intro">{{ event.event_date or "Fecha por definir" }}{% if event.event_time %} · {{ event.event_time }}{% endif %}{% if event.venue %} · {{ event.venue }}{% endif %}</p>
+  </div>
+  <div class="heading-actions">
+    <a class="button button-quiet" href="{{ url_for('preview_event', event_id=event.id) }}" target="_blank" rel="noopener">Ver invitación ↗</a>
+    <a class="button button-primary" href="{{ url_for('edit_event', event_id=event.id) }}">Editar fiesta</a>
+  </div>
+</section>
+
+<section class="share-panel panel">
+  <div>
+    <p class="eyebrow">Enlace para compartir</p>
+    {% if event.rsvp_mode == "privado" %}
+      <p class="hint">La página pública está desactivada. Comparte con cada familia su enlace personal desde la lista de invitados.</p>
+    {% else %}
+      <p class="share-url"><a href="{{ url_for('invitation', slug=event.slug) }}" target="_blank" rel="noopener">{{ url_for('invitation', slug=event.slug, _external=True) }}</a></p>
+      <p class="hint">Cualquier persona con este enlace podrá enviar su confirmación.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="stats-row" aria-label="Resumen">
+  <div class="stat-card"><strong>{{ guests|length }}</strong><span>invitaciones o respuestas</span></div>
+  <div class="stat-card"><strong>{{ guests|selectattr("attending", "equalto", "si")|sum(attribute="confirmed_guests") }}</strong><span>asistentes confirmados</span></div>
+  <div class="stat-card"><strong>{{ palettes[event.palette].label }}</strong><span>paleta</span></div>
+  <div class="stat-card"><strong>{{ decorations[event.decoration].label }}</strong><span>adorno</span></div>
+</section>
+
+<section class="management-grid">
+  <div class="panel guest-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Lista del evento</p>
+        <h2>{{ "Respuestas recibidas" if event.rsvp_mode == "publico" else "Invitados" }}</h2>
+      </div>
+    </div>
+    {% if guests %}
+      <div class="guest-list">
+        {% for guest in guests %}
+          <article class="guest-row">
+            <div class="guest-main">
+              <strong>{{ guest.name }}</strong>
+              {% if guest.contact %}<span>{{ guest.contact }}</span>{% endif %}
+              {% if guest.response_message %}<span class="guest-note">“{{ guest.response_message }}”</span>{% endif %}
+            </div>
+            <div class="guest-response">
+              {% if guest.attending == "si" %}
+                <span class="status status-yes">Asiste · {{ guest.confirmed_guests }}</span>
+              {% elif guest.attending == "no" %}
+                <span class="status status-no">No asiste</span>
+              {% else %}
+                <span class="status status-pending">Pendiente</span>
+              {% endif %}
+              {% if event.rsvp_mode == "privado" %}
+                <a class="copy-link" href="{{ url_for('invitation_response', slug=event.slug, token=guest.token, _external=True) }}">Enlace personal ↗</a>
+              {% endif %}
+            </div>
+            <form method="post" action="{{ url_for('delete_guest', event_id=event.id, guest_id=guest.id) }}" onsubmit="return confirm('¿Eliminar este registro?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="icon-button danger-text" type="submit" aria-label="Eliminar {{ guest.name }}">×</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="list-empty">Todavía no hay invitados ni respuestas.</div>
+    {% endif %}
+  </div>
+
+  <aside class="panel add-guest-panel">
+    <p class="eyebrow">{{ "Agregar invitado" if event.rsvp_mode == "privado" else "Agregar registro manual" }}</p>
+    <h2>{{ "Invita por familia" if event.rsvp_mode == "privado" else "Anota una respuesta" }}</h2>
+    <p class="hint">{{ "Cada familia tendrá un enlace personal y confirmará solo los lugares asignados." if event.rsvp_mode == "privado" else "Añade una entrada manual a la lista de respuestas." }}</p>
+    <form method="post" action="{{ url_for('add_guest', event_id=event.id) }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nombre o familia<input name="name" required maxlength="120"></label>
+      <label>Contacto <span class="hint">(opcional)</span><input name="contact" maxlength="180"></label>
+      <label>Lugares asignados<input type="number" name="max_guests" value="2" min="1" max="50" required></label>
+      <button class="button button-primary button-wide" type="submit">Agregar</button>
+    </form>
+    <form class="delete-event-form" method="post" action="{{ url_for('delete_event', event_id=event.id) }}" onsubmit="return confirm('Se eliminarán también los invitados y respuestas. ¿Continuar?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="text-button danger-text" type="submit">Eliminar esta fiesta</button>
+    </form>
+  </aside>
+</section>
+{% endblock %}
